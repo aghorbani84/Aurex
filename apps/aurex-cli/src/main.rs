@@ -14,7 +14,7 @@ fn usage() -> &'static str {
 }
 fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let mut args: Vec<OsString> = env::args_os().skip(1).collect();
-    if args.is_empty() || args[0] == "--help" {
+    if args.is_empty() || args[0] == "--help" || args[0] == "-h" {
         println!("{}", usage());
         return Ok(());
     }
@@ -27,6 +27,10 @@ fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
         return Err(usage().into());
     }
     let command = args.remove(0);
+    if command == "--help" || command == "-h" {
+        println!("{}", usage());
+        return Ok(());
+    }
     let provider = LocalProvider::new(root, writable, Scheduler::new(2, 16))?;
     let location = |index: usize| -> std::result::Result<Location, Box<dyn std::error::Error>> {
         Ok(Location::local(PathBuf::from(
