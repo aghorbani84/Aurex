@@ -1,6 +1,41 @@
-# No advisory exceptions. New findings must fail visibly; do not blanket-ignore them.
+# No blanket advisory exceptions. New findings must fail visibly.
+# The six entries below are scoped, documented exceptions for advisories that are
+# upstream-blocked by the pinned Dioxus 0.7.10 desktop stack (apps/aurex-app).
+# Each carries a review date of 2027-02-01: revisit when dioxus 0.8 stable lands.
 [advisories]
-ignore = []
+ignore = [
+  # RUSTSEC-2025-0057 (unmaintained): fxhash 0.2.1, build-time via
+  # selectors 0.24.0 -> kuchikiki 0.8.8-speedreader -> wry 0.53.5 ->
+  # dioxus-desktop 0.7.10. No safe upgrade; replaced by rustc-hash only when
+  # wry/kuchikiki move. Review date: 2027-02-01.
+  { id = "RUSTSEC-2025-0057", reason = "fxhash 0.2.1 unmaintained; upstream-blocked via selectors -> kuchikiki -> wry 0.53.5 -> dioxus-desktop 0.7.10 (build-time only in aurex-app). Scoped exception; review date 2027-02-01." },
+  # RUSTSEC-2024-0429 (unsound): glib 0.18.5 VariantStrIter; required by the
+  # GTK3 0.18 stack (gtk 0.18.2 -> tao 0.34.8 / wry 0.53.5 -> dioxus-desktop
+  # 0.7.10); glib 0.20 is not compatible with gtk-rs 0.18. VariantStrIter is not
+  # called by aurex-app. Review date: 2027-02-01.
+  { id = "RUSTSEC-2024-0429", reason = "glib 0.18.5 VariantStrIter unsoundness; gtk 0.18 / tao 0.34.8 / wry 0.53.5 / dioxus-desktop 0.7.10 stack pins gtk-rs 0.18 (glib 0.20 incompatible); aurex-app does not call VariantStrIter. Scoped exception; review date 2027-02-01." },
+  # RUSTSEC-2024-0436 (unmaintained): paste 1.0.15 via rav1e 0.8.1 -> ravif
+  # 0.13.0 -> image 0.25.10 -> dioxus-desktop 0.7.10. No safe upgrade. Review
+  # date: 2027-02-01.
+  { id = "RUSTSEC-2024-0436", reason = "paste 1.0.15 unmaintained; upstream-blocked via rav1e 0.8.1 -> ravif 0.13.0 -> image 0.25.10 -> dioxus-desktop 0.7.10. Scoped exception; review date 2027-02-01." },
+  # RUSTSEC-2024-0370 (unmaintained): proc-macro-error 1.0.4 via glib-macros
+  # 0.18.5 / gtk3-macros 0.18.2 -> glib 0.18.5 / gtk 0.18.2 -> tao 0.34.8,
+  # wry 0.53.5 -> dioxus-desktop 0.7.10. Build-time only. No safe upgrade.
+  # Review date: 2027-02-01.
+  { id = "RUSTSEC-2024-0370", reason = "proc-macro-error 1.0.4 unmaintained; build-time via glib-macros 0.18.5 / gtk3-macros 0.18.2 -> glib 0.18.5 / gtk 0.18.2 -> tao 0.34.8, wry 0.53.5 -> dioxus-desktop 0.7.10. Scoped exception; review date 2027-02-01." },
+  # RUSTSEC-2026-0097 (unsound): rand 0.7.3 build-time via phf_generator 0.8.0
+  # -> phf_codegen 0.8.0 -> selectors 0.24.0 -> kuchikiki 0.8.8-speedreader ->
+  # wry 0.53.5 -> dioxus-desktop 0.7.10. The advisory needs a custom logger
+  # that calls rand::rng() while reseeding; aurex-app has no such logger and
+  # does not use rand directly. Review date: 2027-02-01.
+  { id = "RUSTSEC-2026-0097", reason = "rand 0.7.3 unsoundness requires a custom logger calling rand::rng() during reseed; build-time transitive via phf_generator/phf_codegen -> selectors -> kuchikiki -> wry 0.53.5 -> dioxus-desktop 0.7.10; aurex-app does not implement such a logger or use rand directly. Scoped exception; review date 2027-02-01." },
+  # RUSTSEC-2026-0717 (unsound): tao 0.34.8 X11 null-deref when XOpenDisplay
+  # fails; dioxus-desktop 0.7.10 pins tao ^0.34.0 and the fix (tao >= 0.37.2)
+  # only arrives with dioxus 0.8, still alpha. Only triggers when an X11 display
+  # cannot be opened; Wayland and working X11 sessions are unaffected. Review
+  # date: 2027-02-01.
+  { id = "RUSTSEC-2026-0717", reason = "tao 0.34.8 X11 null-deref only when an X11 display cannot be opened; dioxus-desktop 0.7.10 pins tao ^0.34.0 and the fix (tao >= 0.37.2) only ships with dioxus 0.8 (still alpha). Scoped exception; review date 2027-02-01." },
+]
 yanked = "deny"
 unmaintained = "all"
 unsound = "all"
