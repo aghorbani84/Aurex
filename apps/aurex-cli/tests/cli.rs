@@ -93,3 +93,25 @@ fn crafted_names_are_literal_not_shell_commands() {
     assert!(lab.0.join("$(touch SHOULD_NOT_EXIST)").is_dir());
     assert!(!lab.0.join("SHOULD_NOT_EXIST").exists());
 }
+#[test]
+fn help_flags_print_usage_and_succeed() {
+    let lab = Lab::new();
+    let bare = Command::new(env!("CARGO_BIN_EXE_aurex-cli"))
+        .arg("-h")
+        .output()
+        .unwrap();
+    for out in [
+        bare,
+        lab.run(&["--help"]),
+        lab.run(&["-h"]),
+        lab.run(&["--write", "--help"]),
+    ] {
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(String::from_utf8_lossy(&out.stdout).contains("Usage: aurex-cli"));
+        assert!(out.stderr.is_empty());
+    }
+}
